@@ -1,0 +1,210 @@
+:host {
+  --acento: #7dd3fc;
+  --atardecer: clamp(0, (var(--avance) - 0.55) / 0.45, 1);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(#2f80c4, #a9dcf0 75%);
+}
+
+/* El cielo pasa de día a atardecer conforme avanza la jornada. */
+:host::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#35205f, #c2416b 45%, #ffab5e 75%);
+  opacity: var(--atardecer);
+}
+
+:host([data-fase='cerca']) {
+  --acento: #fcd34d;
+  --latido: 4s;
+  --escala: 1.015;
+}
+
+:host([data-fase='final']) {
+  --acento: #fb923c;
+  --latido: 2s;
+  --escala: 1.03;
+}
+
+:host([data-fase='ultimo-minuto']) {
+  --acento: #fb7185;
+  --latido: 1s;
+  --escala: 1.06;
+}
+
+:host([data-fase='salida']) {
+  --acento: #86efac;
+}
+
+.sol {
+  position: absolute;
+  left: calc(8% + 80% * var(--avance));
+  top: calc(66% - 58% * sin(var(--avance) * 180deg) + 6% * var(--avance));
+  width: clamp(4rem, 14vmin, 8rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffe08a;
+  box-shadow: 0 0 5rem 1.5rem #ffd166;
+}
+
+.mar {
+  position: absolute;
+  inset: 75% 0 0;
+  background: linear-gradient(#1f6f9c, #0b2a4a);
+}
+
+.reloj {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(92vw, 88dvh, 34rem);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  border-radius: 50%;
+  color: #fff;
+  text-align: center;
+  background: #10172e;
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 35%);
+}
+
+:host(:is([data-fase='cerca'], [data-fase='final'], [data-fase='ultimo-minuto'])) .reloj {
+  animation: latido var(--latido) ease-in-out infinite;
+}
+
+.anillo {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.pista {
+  stroke: rgb(255 255 255 / 12%);
+}
+
+.progreso {
+  stroke: var(--acento);
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: var(--avance);
+  transition:
+    stroke-dashoffset 0.4s linear,
+    stroke 1s;
+}
+
+h1 {
+  margin: 0;
+  font-size: 5.5cqi;
+  font-weight: 500;
+}
+
+.tiempo {
+  display: flex;
+  margin-top: 3cqi;
+  font-size: 17cqi;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tiempo span {
+  width: 0.6em;
+  animation: cambio 0.35s ease-out;
+}
+
+.tiempo .separador {
+  width: 0.35em;
+  color: var(--acento);
+}
+
+:host([data-fase='ultimo-minuto']) .tiempo span:last-child {
+  color: var(--acento);
+  animation: golpe 0.5s ease-out;
+}
+
+.unidades {
+  display: grid;
+  grid-template-columns: repeat(3, 26.35cqi);
+  font-size: 3.4cqi;
+  color: #cbd5e1;
+}
+
+p {
+  margin: 5cqi 0 1.5cqi;
+  font-size: 5cqi;
+  font-weight: 600;
+  color: var(--acento);
+}
+
+small {
+  font-size: max(0.75rem, 3cqi);
+  color: #cbd5e1;
+}
+
+:host([data-fase='salida']) p {
+  font-size: 7cqi;
+  animation: golpe 0.8s ease-in-out infinite alternate;
+}
+
+.confeti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.confeti i {
+  position: absolute;
+  top: -1.5rem;
+  left: calc(mod(var(--i) * 37, 100) * 1%);
+  width: 0.6rem;
+  height: 1rem;
+  background: hsl(calc(var(--i) * 47) 90% 62%);
+  animation: caer calc(3s + mod(var(--i), 5) * 0.6s) linear calc(var(--i) * -0.41s) infinite;
+}
+
+@keyframes latido {
+  50% {
+    transform: scale(var(--escala));
+    box-shadow: 0 0 5rem 0.5rem var(--acento);
+  }
+}
+
+@keyframes cambio {
+  from {
+    opacity: 0;
+    transform: translateY(-35%);
+  }
+}
+
+@keyframes golpe {
+  from {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes caer {
+  to {
+    transform: translate(3rem, calc(100dvh + 3rem)) rotate(720deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reloj,
+  .tiempo span,
+  p {
+    animation: none !important;
+  }
+
+  .confeti {
+    display: none;
+  }
+}

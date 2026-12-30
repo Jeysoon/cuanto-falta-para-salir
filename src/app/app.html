@@ -1,0 +1,32 @@
+<div class="sol" aria-hidden="true"></div>
+<div class="mar" aria-hidden="true"></div>
+
+<main class="reloj">
+  <svg class="anillo" viewBox="0 0 100 100" aria-hidden="true">
+    <circle class="pista" cx="50" cy="50" r="47" />
+    <circle class="progreso" cx="50" cy="50" r="47" pathLength="1" />
+  </svg>
+
+  <h1>¿Cuánto falta?</h1>
+
+  <div class="tiempo" role="timer" [attr.aria-label]="jornada().tiempo">
+    <!-- La clave incluye el dígito: al cambiar se recrea el elemento y se repite su animación. -->
+    @for (caracter of jornada().tiempo; track $index + caracter) {
+      <span aria-hidden="true" [class.separador]="caracter === ':'">{{ caracter }}</span>
+    }
+  </div>
+  <div class="unidades" aria-hidden="true">
+    <span>horas</span><span>minutos</span><span>segundos</span>
+  </div>
+
+  <p aria-live="polite">{{ mensaje() }}</p>
+  <small>8:00 a. m. – 5:00 p. m. · Mazatlán</small>
+</main>
+
+@if (jornada().fase === 'salida') {
+  <div class="confeti" aria-hidden="true">
+    @for (i of confeti; track i) {
+      <i [style.--i]="i"></i>
+    }
+  </div>
+}
