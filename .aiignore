@@ -1,0 +1,24 @@
+# .aiignore - Exclusiones obligatorias para asistentes y agentes de IA (SGC-N3-TD-007 §5.5)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+secrets/
+*.sql
+*.dump
+*.bak
+*.sqlite*
+node_modules/
+dist/
+build/
+.next/
+coverage/
+logs/
+*.log
+.ai/.cache/
+.ai/sessions/
+.ai/scratchpad/
